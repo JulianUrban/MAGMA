@@ -197,66 +197,51 @@ row_nominal <- function(Data,
     bimodal_variables <- which(modi_check == 2, arr.ind = TRUE)
     multimodal_variables <- which(modi_check > 2, arr.ind = TRUE)
 
-    group_stats <- sapply(c(1:length(variable)),
+    group_stats <- sapply(seq_along(variable),
                           function(index) {
-                            sapply(c(1:length(group_values)),
+                            tab <- table_statistics[[index]]
+                            sapply(seq_along(group_values),
                                    function(gr_index) {
-                                     N <- sum(table_statistics[[index]][as.character(gr_index), ])
-                                     if(sum(rowSums(cbind(index == bimodal_variables[, 2],
-                                        gr_index == bimodal_variables[, 1] )) == 2) == 1) {
-                                      modi <- as.numeric(
-                                         paste(
-                                         names(
-                                           which(
-                                             table_statistics[[index]][as.character(gr_index), ]
-                                             == max(
-                                               table_statistics[[index]][as.character(gr_index), ])
-                                           )), collapse = ".")
-                                         )
-                                       warning(paste("Variable",
-                                       variable[index], "in group",
-                                       gr_index,
-                                       "has two modi. Both are returned, seperated by a '.'."))
-
-                                     } else if(sum(rowSums(cbind(index == multimodal_variables[, 2],
-                                                                 gr_index == multimodal_variables[, 1] )) == 2) == 1) {
-                                       modi <- NA
-                                       warning(paste("Variable",
-                                                     variable[index], "in group",
-                                                     gr_index,
-                                                     "has more than two modi. Returning 'NA'. Please check modi of these variable in this group manually."))
-                                     } else {
-                                       modi <- as.numeric(
-                                         names(
-                                           which(
-                                             table_statistics[[index]][as.character(gr_index), ]
-                                             == max(
-                                               table_statistics[[index]][as.character(gr_index), ])
-                                           )))
-                                     }
-                                      num_cats <- length(table_statistics[[index]][as.character(gr_index), ])
-                                      c(N, modi, num_cats)
-                                      })
+                                     group_label <- as.character(group_values[gr_index])
+                                     counts <- tab[group_label, ]
+                                     N <- sum(counts)
+                                     num_cats <- length(counts)
+                                     mode_names <- colnames(tab)[which(counts == max(counts))]
+                                     
+                                     if (any(bimodal_variables[, 2] == index &
+                                             bimodal_variables[, 1] == gr_index)) {
+                                       modi <- as.numeric(paste(mode_names, collapse = "."))
+                                       warning(paste("Variable", variable[index], "in group", group_label,
+                                                     "has two modes. Both are returned, separated by a '.'."))
+                                       } else if (any(multimodal_variables[, 2] == index &
+                                                      multimodal_variables[, 1] == gr_index)) {
+                                         modi <- NA
+                                         warning(paste("Variable", variable[index], "in group", group_label,
+                                                       "has more than two modes. Returning 'NA'."))
+                                         } else {
+                                           modi <- as.numeric(mode_names)
+                                           }
+                                     c(N, modi, num_cats)
+                                     })
                             })
-
-  } else {
-  group_stats <- sapply(c(1:length(variable)),
-                        function(index) {
-                          sapply(group_values,
-                                 function(gr) {
-                                   c(sum(table_statistics[[index]][as.character(gr), ]),
-                                     as.numeric(
-                                       names(
-                                         which(
-                                           table_statistics[[index]][as.character(gr), ]
-                                              == max(
+    } else {
+      group_stats <- sapply(c(1:length(variable)),
+                            function(index) {
+                              sapply(group_values,
+                                     function(gr) {
+                                       c(sum(table_statistics[[index]][as.character(gr), ]),
+                                         as.numeric(
+                                           names(
+                                             which(
+                                               table_statistics[[index]][as.character(gr), ]
+                                               == max(
                                                  table_statistics[[index]][as.character(gr), ])
-                                           ))),
-                                     length(table_statistics[[index]][as.character(gr), ])
-                                   )
-                                 })
-
-                        })
+                                             ))),
+                                         length(table_statistics[[index]][as.character(gr), ])
+                                       )
+                                     })
+                              
+                            })
   }
 
   effect_sizes <- round(effect_nominal(Data, group, variable), digits = 2)
