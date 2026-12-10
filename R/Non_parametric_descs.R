@@ -169,13 +169,19 @@ row_nominal <- function(Data,
                                      unlist(Data[, var]))
                              })
 
-  overall_stats <- sapply(c(1:length(variable)),
-                          function(index) {
-                            c(sum(table_statistics[[index]]),
-                              as.numeric(names(which(colSums(table_statistics[[index]]) == max(colSums(table_statistics[[index]]))))),
-                              ncol(table_statistics[[index]])
-                            )
-                          })
+  overall_stats <- vapply(table_statistics, 
+                          function(tab) {
+                            counts <- colSums(tab)
+                            mode_names <- names(counts)[counts > 0 & counts == max(counts)]
+                            mode_value <- if(length(mode_names) == 1L) {
+                              as.numeric(mode_names)
+                              } else if(length(mode_names) == 2L) {
+                                as.numeric(paste(mode_names, collapse = "."))
+                                } else {
+                                  NA
+                                  }
+                            c(sum(counts), mode_value, ncol(tab))
+                            }, numeric(3))
 
   modi_check <- sapply(c(1:length(variable)),
                       function(index) {
