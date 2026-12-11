@@ -212,7 +212,8 @@ Balance_MAGMA <- function(Data,
   input_g <- d_effects$effects[rownames(d_effects$effects) %in% covariates, ]
   
   mean_g <- mean_g_meta(input = input_g,
-                        number_groups = group_number)
+                        number_groups = group_number,
+                        verbose = verbose)
   
   ########################
   ###likelihhod g < .20###
