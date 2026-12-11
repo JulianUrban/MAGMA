@@ -31,6 +31,8 @@ J_group_size <- function(group_size) {
 #'
 #' @param input An inner d object.
 #' @param number_groups A numeric specifying the number of groups.
+#' @param verbose TRor FAUE LSE indicating whether matching information should
+#' be printed to the console.
 #'
 #' @author Julian Urban
 #'
@@ -41,7 +43,7 @@ J_group_size <- function(group_size) {
 #' @return A vector containing the mean g in dependency of sample size.
 #' @noRd
 #'
-mean_g_meta <- function(input, number_groups) {
+mean_g_meta <- function(input, number_groups, verbose) {
     if (!is.numeric(number_groups) | number_groups < 2) {
     stop("number_groups needs to be an integer of at least two!") #Check that number of groups is an integer
   }
@@ -74,14 +76,20 @@ mean_g_meta <- function(input, number_groups) {
                      as.numeric()
 
   if (number_groups == 2) {
-    cat("\n", "Mean g was computed using random effects meta-analysis with metafor.")
+    if(verbose) {
+         cat("\n", "Mean g was computed using random effects meta-analysis with metafor.")
+    }
+ 
     for (i in starting_number:ncol(g)) {
       ma_input <- cbind(g[, i], variance_g[, i])
       mean_g[i] <- metafor::rma(ma_input[, 1],
                                 ma_input[, 2])[["b"]]
           }
   } else {
-    cat("\n", "Mean g was computed using robust variance meta-analysis with robumeta.")
+    {
+      cat("\n", "Mean g was computed using robust variance meta-analysis with robumeta.")
+    }
+    
     number_covariates <- 1/2 * ((number_groups - 1)^2 + (number_groups - 1))
     for (i in starting_number:ncol(g)) {
       ma_input <- tibble::tibble(V1 = g[, i],
