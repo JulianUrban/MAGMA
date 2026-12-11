@@ -86,7 +86,7 @@ mean_g_meta <- function(input, number_groups, verbose) {
                                 ma_input[, 2])[["b"]]
           }
   } else {
-    {
+    if(verbose){
       cat("\n", "Mean g was computed using robust variance meta-analysis with robumeta.")
     }
     
